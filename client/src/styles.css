@@ -1,0 +1,9 @@
+:root { font-family: system-ui, sans-serif; color: #172033; background: #e9eef5; }
+main { max-width: 32rem; margin: 0 auto; padding: 1.5rem; }
+.tile { display: grid; gap: 1rem; padding: 1.25rem; background: #fff; border-radius: 12px; }
+label { display: grid; gap: .25rem; }
+.check { display: inline-flex; align-items: center; margin-right: 1rem; }
+input, button { font: inherit; padding: .5rem; }
+button { background: #2447a8; color: #fff; border: 0; border-radius: 8px; cursor: pointer; }
+fieldset { border: 1px solid #c9d2e0; border-radius: 8px; }
+[role='alert'] { color: #b42318; margin: 0; }
