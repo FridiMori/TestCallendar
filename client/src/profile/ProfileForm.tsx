@@ -1,0 +1,45 @@
+import { useState, type FormEvent } from 'react';
+import { Tile } from '../shared/Tile';
+import { INTERESTS, type Profile, type ProfileInput } from './types';
+
+type Props = { profile: Profile | null; error: string; onSave: (data: ProfileInput) => void };
+
+export function ProfileForm({ profile, error, onSave }: Props) {
+  const [form, setForm] = useState<ProfileInput>({
+    name: profile?.name ?? '', birthDate: profile?.birthDate ?? '', interests: profile?.interests ?? [],
+  });
+
+  function submit(e: FormEvent) {
+    e.preventDefault();
+    onSave(form);
+  }
+
+  function toggle(id: string) {
+    const has = form.interests.includes(id);
+    setForm({ ...form, interests: has ? form.interests.filter((i) => i !== id) : [...form.interests, id] });
+  }
+
+  return (
+    <Tile title="Профиль">
+      <form className="stack" onSubmit={submit}>
+        <label className="stack">Имя
+          <input value={form.name} onChange={(e) => setForm({ ...form, name: e.target.value })} />
+        </label>
+        <label className="stack">Дата рождения
+          <input type="date" value={form.birthDate} onChange={(e) => setForm({ ...form, birthDate: e.target.value })} />
+        </label>
+        <fieldset>
+          <legend>Интересы</legend>
+          {Object.entries(INTERESTS).map(([id, title]) => (
+            <label key={id} className="check">
+              <input type="checkbox" checked={form.interests.includes(id)} onChange={() => toggle(id)} />
+              {title}
+            </label>
+          ))}
+        </fieldset>
+        {error && <p role="alert">{error}</p>}
+        <button>Сохранить профиль</button>
+      </form>
+    </Tile>
+  );
+}

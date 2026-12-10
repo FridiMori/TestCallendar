@@ -1,0 +1,46 @@
+import { useState, type FormEvent } from 'react';
+import { formatDay, toKey } from '../shared/date';
+import { Tile } from '../shared/Tile';
+import type { useHabits } from './useHabits';
+
+type Props = ReturnType<typeof useHabits> & { day: string };
+
+export function Habits({ day, habits, error, add, mark, remove }: Props) {
+  const [title, setTitle] = useState('');
+  const future = day > toKey(new Date());
+
+  async function submit(e: FormEvent) {
+    e.preventDefault();
+    if (await add(title)) setTitle('');
+  }
+
+  return (
+    <Tile title={`Привычки на ${formatDay(day)}`} area="habits">
+      {error && <p role="alert">{error}</p>}
+      {!habits && !error && <p>Загружаем привычки…</p>}
+      {habits?.length === 0 && <p>Привычек пока нет. Добавьте первую.</p>}
+      {habits?.map((h) => (
+        <div key={h.id}>
+          <div className="row">
+            <label className="check">
+              <input type="checkbox" checked={h.dates.includes(day)} disabled={future}
+                onChange={(e) => void mark(h.id, day, e.target.checked)} />
+              {h.title}
+            </label>
+            <button type="button" className="ghost" aria-label={`Удалить «${h.title}»`}
+              onClick={() => void remove(h.id)}>✕</button>
+          </div>
+          <small>
+            Выполнено дней: {h.dates.length}
+            {h.dates.length > 0 && `. Последние: ${h.dates.slice(0, 3).map(formatDay).join(', ')}`}
+          </small>
+        </div>
+      ))}
+      <form className="row" onSubmit={submit}>
+        <input aria-label="Новая привычка" placeholder="Например, зарядка" value={title}
+          onChange={(e) => setTitle(e.target.value)} />
+        <button>Добавить</button>
+      </form>
+    </Tile>
+  );
+}

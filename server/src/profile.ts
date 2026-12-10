@@ -37,7 +37,7 @@ const profileSchema = z.object({
 
 type Row = { name: string; birth_date: string; interests: string };
 
-function readProfile() {
+export function readProfile() {
   const row = db.prepare('SELECT * FROM profile WHERE id = 1').get() as Row | undefined;
   if (!row) return null;
   return {
