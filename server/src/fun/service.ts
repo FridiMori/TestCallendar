@@ -1,6 +1,7 @@
 import { createHash, randomInt } from 'node:crypto';
 import { db } from '../db';
 import { readProfile } from '../profile';
+import { translateCard } from './translate';
 import { AFFIRMATIONS, HOROSCOPES, TAROT } from './content';
 
 db.exec(`
@@ -13,13 +14,14 @@ const pick = (list: string[], key: string) => list[createHash('sha256').update(k
 
 export function readDay(date: string) {
   const zodiac = readProfile()?.zodiac ?? '';
-  const draw = db.prepare('SELECT name, meaning, source FROM tarot_card WHERE date = ?').get(date);
+  const draw = db.prepare('SELECT name, meaning, source FROM tarot_card WHERE date = ?').get(date) as
+    { name: string; meaning: string; source: string } | undefined;
   const rolls = db.prepare('SELECT value FROM dice_roll WHERE date = ? ORDER BY id DESC LIMIT 5').all(date) as { value: number }[];
   return {
     date,
     horoscope: pick(HOROSCOPES, `h:${date}:${zodiac}`),
     affirmation: pick(AFFIRMATIONS, `a:${date}`),
-    card: draw ?? null,
+    card: draw ? { ...draw, ...translateCard(draw.name, draw.meaning) } : null,
     rolls: rolls.map((r) => r.value),
   };
 }

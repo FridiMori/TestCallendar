@@ -17,7 +17,7 @@ export function Dashboard({ zodiac, interests }: { zodiac: string; interests: st
     <div className="dashboard">
       <Calendar selected={day} onSelect={setDay} marked={new Set(habits.habits?.flatMap((h) => h.dates))} />
       <Habits day={day} {...habits} />
-      <Dice rolls={fun.data?.rolls ?? []} disabled={fun.pending || fun.stale || !fun.data} roll={fun.roll} />
+      <Dice rolls={fun.data?.rolls ?? []} disabled={fun.stale || !fun.data} roll={fun.roll} />
       <Fun day={day} zodiac={zodiac} {...fun} />
       <News interests={interests} />
     </div>

@@ -29,10 +29,12 @@ export function Habits({ day, habits, error, pending, add, mark, remove }: Props
             <button type="button" className="ghost" aria-label={`Удалить «${h.title}»`}
               onClick={() => void remove(h.id)}>✕</button>
           </div>
-          <small>
-            Выполнено дней: {h.dates.length}
-            {h.dates.length > 0 && `. Последние: ${h.dates.slice(0, 3).map(formatDay).join(', ')}`}
-          </small>
+          <details className="history">
+            <summary>Выполнено дней: {h.dates.length}</summary>
+            {h.dates.length === 0
+              ? <p>Отметок пока нет.</p>
+              : <ul>{h.dates.map((d) => <li key={d}>{formatDay(d)}</li>)}</ul>}
+          </details>
         </div>
       ))}
       <form className="row" onSubmit={submit}>
