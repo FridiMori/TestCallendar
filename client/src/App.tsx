@@ -6,7 +6,7 @@ import { Modal } from './shared/Modal';
 import { useProfile } from './profile/useProfile';
 
 export function App() {
-  const { profile, loading, pending, error, reload, save } = useProfile();
+  const { profile, loading, pending, error, reload, save, remove } = useProfile();
   const [editing, setEditing] = useState(false);
 
   if (loading) return <main><Loader text="Загружаем профиль…" /></main>;
@@ -27,6 +27,7 @@ export function App() {
       {profile && editing && (
         <Modal onClose={() => setEditing(false)}>
           <ProfileForm profile={profile} error={error} pending={pending}
+            onDelete={async () => { if (await remove()) setEditing(false); }}
             onSave={async (data) => { if (await save(data)) setEditing(false); }} />
         </Modal>
       )}

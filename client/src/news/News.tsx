@@ -6,14 +6,16 @@ export function News({ interests }: { interests: string[] }) {
   const { data, error, pending, reload, react, reset } = useNews(interests);
 
   return (
-    <Tile title="Новости для вас" area="news" loading={pending}>
+    <Tile title="Новости для вас" area="news">
       <div className="row">
-        <button disabled={pending} onClick={() => void reload()}>Обновить</button>
+        <button disabled={pending} onClick={() => void reload()}>{pending ? 'Обновляем…' : 'Обновить'}</button>
         <button className="ghost" disabled={pending} onClick={() => void reset()}>Сбросить мои оценки</button>
       </div>
       {error && <p role="alert">{error}</p>}
       {data && data.failed.length > 0 && <p role="alert">Источники недоступны: {data.failed.join(', ')}</p>}
       {data?.items.length === 0 && <p>Новостей пока нет.</p>}
+      <div className={`news-body${pending ? ' busy' : ''}`} aria-busy={pending}>
+        {pending && <div className="overlay"><Loader text="Обновляем подборку…" /></div>}
       <div className="cards">
         {data?.items.map((n) => (
           <article key={n.link} className="card">
@@ -30,6 +32,7 @@ export function News({ interests }: { interests: string[] }) {
             </div>
           </article>
         ))}
+      </div>
       </div>
     </Tile>
   );

@@ -6,8 +6,8 @@ const schema = z.object({ link: z.string().url(), value: z.union([z.literal(1), 
 
 export const newsRouter = Router();
 
-newsRouter.get('/', async (_req, res) => {
-  res.json(await readNews());
+newsRouter.get('/', async (req, res) => {
+  res.json(await readNews(req.query.fresh === '1'));
 });
 newsRouter.post('/reactions', async (req, res) => {
   const result = schema.safeParse(req.body);

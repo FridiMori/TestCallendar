@@ -67,6 +67,11 @@ article.glass:hover { transform: translateY(-4px); box-shadow: 0 0 28px #8b7ec88
 .front img { width: 100%; height: 100%; object-fit: cover; }
 .meaning { height: 7rem; overflow-y: auto; text-align: center; }
 
+.news-body { position: relative; min-height: 8rem; }
+.news-body.busy .cards { opacity: .3; pointer-events: none; }
+.overlay { position: absolute; inset: 0; z-index: 1; }
+.overlay .loader { position: sticky; top: 40vh; display: flex; width: max-content; margin: 2rem auto; padding: .75rem 1.25rem; font-size: 1.1rem; color: #fff; background: var(--ink); border: 1px solid var(--aqua); border-radius: 999px; }
+.overlay .loader i { width: 1.6rem; height: 1.6rem; border-width: 3px; }
 .cards { display: grid; gap: .75rem; grid-template-columns: repeat(auto-fill, minmax(min(18rem, 100%), 1fr)); }
 .card { display: flex; flex-direction: column; gap: .5rem; padding: 1rem; background: var(--soft); border: 1px solid var(--line); border-radius: 14px; }
 .card a { flex: 1; color: #fff; text-decoration: none; font-weight: 600; line-height: 1.35; }

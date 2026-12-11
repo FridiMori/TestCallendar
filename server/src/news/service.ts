@@ -11,8 +11,8 @@ type Reaction = { link: string; topic: string; source: string; value: number };
 const parser = new Parser({ timeout: 7000 });
 let cache: { at: number; articles: Article[]; failed: string[] } | null = null;
 
-async function load() {
-  if (cache && Date.now() - cache.at < 10 * 60_000) return cache;
+async function load(fresh = false) {
+  if (!fresh && cache && Date.now() - cache.at < 10 * 60_000) return cache;
   const results = await Promise.allSettled(SOURCES.map(async (s) =>
     (await parser.parseURL(s.url)).items.slice(0, 15).map((i) => ({
       title: i.title ?? '', link: i.link ?? '', topic: s.topic, source: s.name, time: Date.parse(i.isoDate ?? '') || 0,
@@ -43,8 +43,8 @@ function score(a: Article, interests: string[], reactions: Reaction[]) {
   };
 }
 
-export async function readNews() {
-  const { articles, failed } = await load();
+export async function readNews(fresh = false) {
+  const { articles, failed } = await load(fresh);
   const interests = readProfile()?.interests ?? [];
   const reactions = db.prepare('SELECT * FROM reaction').all() as Reaction[];
   const items = articles.map((a) => score(a, interests, reactions))

@@ -66,3 +66,13 @@ profileRouter.put('/', (req, res) => {
     .run(name, birthDate, JSON.stringify(interests));
   res.json(readProfile());
 });
+
+// профиль один, поэтому вместе с ним удаляются все данные пользователя
+profileRouter.delete('/', (_req, res) => {
+  db.transaction(() => {
+    for (const table of ['profile', 'habit', 'tarot_card', 'dice_roll', 'reaction']) {
+      db.prepare(`DELETE FROM ${table}`).run();
+    }
+  })();
+  res.json(null);
+});

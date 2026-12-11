@@ -2,9 +2,10 @@ import { useState, type FormEvent } from 'react';
 import { Tile } from '../shared/Tile';
 import { INTERESTS, type Profile, type ProfileInput } from './types';
 
-type Props = { profile: Profile | null; error: string; pending: boolean; onSave: (data: ProfileInput) => void };
+type Props = { profile: Profile | null; error: string; pending: boolean; onSave: (data: ProfileInput) => void; onDelete?: () => void };
 
-export function ProfileForm({ profile, error, pending, onSave }: Props) {
+export function ProfileForm({ profile, error, pending, onSave, onDelete }: Props) {
+  const [confirming, setConfirming] = useState(false);
   const [form, setForm] = useState<ProfileInput>({
     name: profile?.name ?? '', birthDate: profile?.birthDate ?? '', interests: profile?.interests ?? [],
   });
@@ -40,6 +41,18 @@ export function ProfileForm({ profile, error, pending, onSave }: Props) {
         {error && <p role="alert">{error}</p>}
         <button disabled={pending}>Сохранить профиль</button>
       </form>
+      {onDelete && !confirming && (
+        <button type="button" className="ghost" onClick={() => setConfirming(true)}>Удалить профиль</button>
+      )}
+      {onDelete && confirming && (
+        <div className="stack">
+          <p>Удалить профиль, привычки, карты, броски и оценки? Это нельзя отменить.</p>
+          <div className="row">
+            <button type="button" disabled={pending} onClick={onDelete}>Да, удалить всё</button>
+            <button type="button" className="ghost" onClick={() => setConfirming(false)}>Отмена</button>
+          </div>
+        </div>
+      )}
     </Tile>
   );
 }

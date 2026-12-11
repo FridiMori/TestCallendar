@@ -23,7 +23,7 @@ export function useNews(interests: string[]) {
 
   return { pending,
     data, error,
-    reload: () => run(),
+    reload: () => run('?fresh=1'),
     react: (link: string, value: 1 | -1) => run('/reactions', 'POST', { link, value }),
     reset: () => run('/reactions', 'DELETE'),
   };

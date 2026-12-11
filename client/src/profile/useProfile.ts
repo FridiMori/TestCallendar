@@ -26,7 +26,9 @@ export function useProfile() {
   const reload = () => run(api('/api/profile'));
   const save = (data: ProfileInput) => run(api('/api/profile', 'PUT', data));
 
+  const remove = () => run(api('/api/profile', 'DELETE'));
+
   useEffect(() => { void reload(); }, []);
 
-  return { pending, profile, loading, error, reload, save };
+  return { pending, profile, loading, error, reload, save, remove };
 }
