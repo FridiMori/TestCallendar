@@ -49,5 +49,21 @@ main > .tile { margin-bottom: 1rem; }
   .dashboard { grid-template-columns: 1fr 1fr; grid-template-areas: 'calendar habits' 'fun fun' 'news news'; }
 }
 @media (min-width: 64rem) {
-  .dashboard { grid-template-columns: repeat(3, 1fr); grid-template-areas: 'calendar habits fun' 'news news news'; }
+  .dashboard { grid-template-columns: 3fr 2fr; grid-template-areas: 'calendar habits' 'calendar fun' 'news news'; }
+  .month { gap: .5rem; font-size: 1.15rem; }
+  .day { min-height: 4.5rem; }
 }
+
+.modal { width: min(30rem, 92vw); padding: 0; border: 0; border-radius: 18px; background: transparent; }
+.modal::backdrop { background: #303633b3; backdrop-filter: blur(3px); }
+.close { position: absolute; top: .75rem; right: .75rem; z-index: 1; }
+.modal .tile h2 { margin-right: 2rem; }
+.loader { display: inline-flex; align-items: center; gap: .4rem; font-size: .85rem; color: var(--lavender); }
+.loader i { width: 1rem; height: 1rem; border: 2px solid var(--aqua); border-top-color: var(--mauve); border-radius: 50%; animation: spin .8s linear infinite; }
+@keyframes spin { to { transform: rotate(360deg); } }
+.cards { display: grid; gap: .75rem; grid-template-columns: repeat(auto-fill, minmax(min(18rem, 100%), 1fr)); }
+.card { display: flex; flex-direction: column; gap: .5rem; padding: 1rem; border: 1px solid #888da74d; border-radius: 14px; }
+.card a { flex: 1; color: var(--ink); text-decoration: none; font-weight: 600; line-height: 1.35; }
+.card a:hover { color: var(--mauve); }
+.tag { align-self: flex-start; font-size: .75rem; padding: .15rem .6rem; border-radius: 999px; background: #8be8cb4d; }
+.badge { padding: .5rem .75rem; border-radius: 10px; background: #888da71f; }

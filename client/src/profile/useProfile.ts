@@ -1,5 +1,6 @@
 import { useEffect, useState } from 'react';
 import { api } from '../shared/api';
+import { usePending } from '../shared/usePending';
 import type { Profile, ProfileInput } from './types';
 
 export function useProfile() {
@@ -7,11 +8,12 @@ export function useProfile() {
   const [profile, setProfile] = useState<Profile | null | undefined>(undefined);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState('');
+  const { pending, track } = usePending();
 
   async function run(request: Promise<Profile | null>) {
     setError('');
     try {
-      setProfile(await request);
+      setProfile(await track(request));
       return true;
     } catch (e) {
       setError((e as Error).message);
@@ -26,5 +28,5 @@ export function useProfile() {
 
   useEffect(() => { void reload(); }, []);
 
-  return { profile, loading, error, reload, save };
+  return { pending, profile, loading, error, reload, save };
 }

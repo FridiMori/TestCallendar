@@ -1,16 +1,18 @@
 import { useEffect, useState } from 'react';
 import { api } from '../shared/api';
+import { usePending } from '../shared/usePending';
 
 export type Habit = { id: number; title: string; dates: string[] };
 
 export function useHabits() {
   const [habits, setHabits] = useState<Habit[] | null>(null);
   const [error, setError] = useState('');
+  const { pending, track } = usePending();
 
   async function run(path = '', method = 'GET', body?: object) {
     setError('');
     try {
-      setHabits(await api<Habit[]>(`/api/habits${path}`, method, body));
+      setHabits(await track(api<Habit[]>(`/api/habits${path}`, method, body)));
       return true;
     } catch (e) {
       setError((e as Error).message);
@@ -20,7 +22,7 @@ export function useHabits() {
 
   useEffect(() => { void run(); }, []);
 
-  return {
+  return { pending,
     habits,
     error,
     add: (title: string) => run('', 'POST', { title }),

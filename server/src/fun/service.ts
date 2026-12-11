@@ -4,7 +4,7 @@ import { readProfile } from '../profile';
 import { AFFIRMATIONS, HOROSCOPES, TAROT } from './content';
 
 db.exec(`
-  CREATE TABLE IF NOT EXISTS tarot_draw (date TEXT PRIMARY KEY, card INTEGER NOT NULL);
+  CREATE TABLE IF NOT EXISTS tarot_card (date TEXT PRIMARY KEY, name TEXT, meaning TEXT, source TEXT);
   CREATE TABLE IF NOT EXISTS dice_roll (id INTEGER PRIMARY KEY AUTOINCREMENT, date TEXT NOT NULL, value INTEGER NOT NULL);
 `);
 
@@ -13,20 +13,32 @@ const pick = (list: string[], key: string) => list[createHash('sha256').update(k
 
 export function readDay(date: string) {
   const zodiac = readProfile()?.zodiac ?? '';
-  const draw = db.prepare('SELECT card FROM tarot_draw WHERE date = ?').get(date) as { card: number } | undefined;
+  const draw = db.prepare('SELECT name, meaning, source FROM tarot_card WHERE date = ?').get(date);
   const rolls = db.prepare('SELECT value FROM dice_roll WHERE date = ? ORDER BY id DESC LIMIT 5').all(date) as { value: number }[];
   return {
     date,
     horoscope: pick(HOROSCOPES, `h:${date}:${zodiac}`),
     affirmation: pick(AFFIRMATIONS, `a:${date}`),
-    card: draw ? { name: TAROT[draw.card][0], meaning: TAROT[draw.card][1] } : null,
+    card: draw ?? null,
     rolls: rolls.map((r) => r.value),
   };
 }
 
+async function fetchCard() {
+  try {
+    const res = await fetch('https://tarotapi.dev/api/v1/cards/random?n=1', { signal: AbortSignal.timeout(5000) });
+    const card = ((await res.json()) as { cards: { name: string; meaning_up: string }[] }).cards[0];
+    return [card.name, card.meaning_up, 'tarotapi.dev'];
+  } catch {
+    return [...TAROT[randomInt(TAROT.length)], 'локальная колода: сервис недоступен'];
+  }
+}
+
 // одна карта на день: повторный запрос не меняет результат
-export const drawCard = (date: string) =>
-  db.prepare('INSERT OR IGNORE INTO tarot_draw VALUES (?, ?)').run(date, randomInt(TAROT.length));
+export async function drawCard(date: string) {
+  if (db.prepare('SELECT 1 FROM tarot_card WHERE date = ?').get(date)) return;
+  db.prepare('INSERT OR IGNORE INTO tarot_card VALUES (?, ?, ?, ?)').run(date, ...(await fetchCard()));
+}
 
 export const rollDice = (date: string) =>
   db.prepare('INSERT INTO dice_roll (date, value) VALUES (?, ?)').run(date, randomInt(1, 7));

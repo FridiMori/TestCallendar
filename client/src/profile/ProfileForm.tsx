@@ -2,9 +2,9 @@ import { useState, type FormEvent } from 'react';
 import { Tile } from '../shared/Tile';
 import { INTERESTS, type Profile, type ProfileInput } from './types';
 
-type Props = { profile: Profile | null; error: string; onSave: (data: ProfileInput) => void };
+type Props = { profile: Profile | null; error: string; pending: boolean; onSave: (data: ProfileInput) => void };
 
-export function ProfileForm({ profile, error, onSave }: Props) {
+export function ProfileForm({ profile, error, pending, onSave }: Props) {
   const [form, setForm] = useState<ProfileInput>({
     name: profile?.name ?? '', birthDate: profile?.birthDate ?? '', interests: profile?.interests ?? [],
   });
@@ -20,7 +20,7 @@ export function ProfileForm({ profile, error, onSave }: Props) {
   }
 
   return (
-    <Tile title="Профиль">
+    <Tile title="Профиль" loading={pending}>
       <form className="stack" onSubmit={submit}>
         <label className="stack">Имя
           <input value={form.name} onChange={(e) => setForm({ ...form, name: e.target.value })} />
@@ -38,7 +38,7 @@ export function ProfileForm({ profile, error, onSave }: Props) {
           ))}
         </fieldset>
         {error && <p role="alert">{error}</p>}
-        <button>Сохранить профиль</button>
+        <button disabled={pending}>Сохранить профиль</button>
       </form>
     </Tile>
   );

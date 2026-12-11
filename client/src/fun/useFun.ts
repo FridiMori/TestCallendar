@@ -1,21 +1,23 @@
 import { useEffect, useRef, useState } from 'react';
 import { api } from '../shared/api';
+import { usePending } from '../shared/usePending';
 
 type DayFun = {
   date: string; horoscope: string; affirmation: string;
-  card: { name: string; meaning: string } | null; rolls: number[];
+  card: { name: string; meaning: string; source: string } | null; rolls: number[];
 };
 
 export function useFun(day: string, zodiac: string) {
   const [data, setData] = useState<DayFun | null>(null);
   const [error, setError] = useState('');
+  const { pending, track } = usePending();
   const current = useRef(day);
   current.current = day;
 
   async function run(path = '', method = 'GET') {
     setError('');
     try {
-      const next = await api<DayFun>(`/api/fun/${day}${path}`, method);
+      const next = await track(api<DayFun>(`/api/fun/${day}${path}`, method));
       if (next.date === current.current) setData(next); // ответ для уже сменённого дня пропускаем
     } catch (e) {
       setError((e as Error).message);
@@ -24,7 +26,7 @@ export function useFun(day: string, zodiac: string) {
 
   useEffect(() => { void run(); }, [day, zodiac]);
 
-  return {
+  return { pending,
     data: data?.date === day ? data : null,
     error,
     draw: () => run('/tarot', 'POST'),

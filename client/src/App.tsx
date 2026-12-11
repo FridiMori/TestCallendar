@@ -1,13 +1,15 @@
 import { useState } from 'react';
 import { Dashboard } from './dashboard/Dashboard';
 import { ProfileForm } from './profile/ProfileForm';
+import { Loader } from './shared/Loader';
+import { Modal } from './shared/Modal';
 import { useProfile } from './profile/useProfile';
 
 export function App() {
-  const { profile, loading, error, reload, save } = useProfile();
+  const { profile, loading, pending, error, reload, save } = useProfile();
   const [editing, setEditing] = useState(false);
 
-  if (loading) return <main>Загружаем профиль…</main>;
+  if (loading) return <main><Loader text="Загружаем профиль…" /></main>;
   if (profile === undefined) {
     return <main><p role="alert">{error}</p><button onClick={() => void reload()}>Повторить</button></main>;
   }
@@ -19,13 +21,16 @@ export function App() {
           <h1>{profile ? `Привет, ${profile.name}` : 'Создайте профиль'}</h1>
           {profile && <p>Возраст: {profile.age} · {profile.zodiac}</p>}
         </div>
-        {profile && <button onClick={() => setEditing(!editing)}>{editing ? 'Закрыть' : 'Настроить профиль'}</button>}
+        {profile && <button onClick={() => setEditing(true)}>Настроить профиль</button>}
       </header>
-      {(!profile || editing) && (
-        <ProfileForm profile={profile} error={error}
-          onSave={async (data) => { if (await save(data)) setEditing(false); }} />
+      {!profile && <ProfileForm profile={null} error={error} pending={pending} onSave={(data) => void save(data)} />}
+      {profile && editing && (
+        <Modal onClose={() => setEditing(false)}>
+          <ProfileForm profile={profile} error={error} pending={pending}
+            onSave={async (data) => { if (await save(data)) setEditing(false); }} />
+        </Modal>
       )}
-      {profile && <Dashboard zodiac={profile.zodiac} />}
+      {profile && <Dashboard zodiac={profile.zodiac} interests={profile.interests} />}
     </main>
   );
 }

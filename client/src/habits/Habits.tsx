@@ -5,7 +5,7 @@ import type { useHabits } from './useHabits';
 
 type Props = ReturnType<typeof useHabits> & { day: string };
 
-export function Habits({ day, habits, error, add, mark, remove }: Props) {
+export function Habits({ day, habits, error, pending, add, mark, remove }: Props) {
   const [title, setTitle] = useState('');
   const future = day > toKey(new Date());
 
@@ -15,15 +15,14 @@ export function Habits({ day, habits, error, add, mark, remove }: Props) {
   }
 
   return (
-    <Tile title={`Привычки на ${formatDay(day)}`} area="habits">
+    <Tile title={`Привычки на ${formatDay(day)}`} area="habits" loading={pending}>
       {error && <p role="alert">{error}</p>}
-      {!habits && !error && <p>Загружаем привычки…</p>}
       {habits?.length === 0 && <p>Привычек пока нет. Добавьте первую.</p>}
       {habits?.map((h) => (
         <div key={h.id}>
           <div className="row">
             <label className="check">
-              <input type="checkbox" checked={h.dates.includes(day)} disabled={future}
+              <input type="checkbox" checked={h.dates.includes(day)} disabled={future || pending}
                 onChange={(e) => void mark(h.id, day, e.target.checked)} />
               {h.title}
             </label>
@@ -39,7 +38,7 @@ export function Habits({ day, habits, error, add, mark, remove }: Props) {
       <form className="row" onSubmit={submit}>
         <input aria-label="Новая привычка" placeholder="Например, зарядка" value={title}
           onChange={(e) => setTitle(e.target.value)} />
-        <button>Добавить</button>
+        <button disabled={pending}>Добавить</button>
       </form>
     </Tile>
   );

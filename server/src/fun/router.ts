@@ -12,8 +12,8 @@ funRouter.param('date', (_req, res, next, value) => {
 funRouter.get('/:date', (req, res) => {
   res.json(readDay(req.params.date));
 });
-funRouter.post('/:date/tarot', (req, res) => {
-  drawCard(req.params.date);
+funRouter.post('/:date/tarot', async (req, res) => {
+  await drawCard(req.params.date);
   res.json(readDay(req.params.date));
 });
 funRouter.post('/:date/dice', (req, res) => {
