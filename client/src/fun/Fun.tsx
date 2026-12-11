@@ -1,10 +1,11 @@
 import { formatDay } from '../shared/date';
 import { Tile } from '../shared/Tile';
 import { TarotCard } from './TarotCard';
-import { useFun } from './useFun';
+import type { useFun } from './useFun';
 
-export function Fun({ day, zodiac }: { day: string; zodiac: string }) {
-  const { data, stale, error, pending, draw, roll } = useFun(day, zodiac);
+type Props = ReturnType<typeof useFun> & { day: string; zodiac: string };
+
+export function Fun({ day, zodiac, data, stale, error, pending, draw }: Props) {
   const busy = pending || stale;
 
   return (
@@ -35,14 +36,6 @@ export function Fun({ day, zodiac }: { day: string; zodiac: string }) {
                 <div className="meaning"><p>Нажмите на карту. Одна карта на день, она сохраняется.</p></div>
               </>
             )}
-          </div>
-          <div className="stack">
-            <h3>Кубик</h3>
-            <div className="dice">{data.rolls[0] ?? '?'}</div>
-            <button disabled={busy} onClick={() => void roll()}>Бросить кубик</button>
-            <small className="note">
-              {data.rolls.length ? `Последние броски: ${data.rolls.join(', ')}` : 'Кубик ещё не брошен.'}
-            </small>
           </div>
         </div>
       )}
