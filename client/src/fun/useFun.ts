@@ -27,7 +27,8 @@ export function useFun(day: string, zodiac: string) {
   useEffect(() => { void run(); }, [day, zodiac]);
 
   return { pending,
-    data: data?.date === day ? data : null,
+    data,
+    stale: data !== null && data.date !== day,
     error,
     draw: () => run('/tarot', 'POST'),
     roll: () => run('/dice', 'POST'),
